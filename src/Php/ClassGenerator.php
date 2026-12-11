@@ -87,13 +87,12 @@ class ClassGenerator
         }
         $docblock->setTag($returnTag);
 
+        // the argument is read with func_get_args() to tell "get" from "set to null",
+        // but it has to be declared for the @param tag above to refer to a real parameter
         $param = new ParameterGenerator('value');
         $param->setDefaultValue(null);
 
-        if ($type && !$type->isNativeType()) {
-            $param->setType($type->getPhpType());
-        }
-        $method = new MethodGenerator('value', []);
+        $method = new MethodGenerator('value', [$param]);
         $method->setDocBlock($docblock);
 
         $methodBody = 'if ($args = func_get_args()) {' . PHP_EOL;

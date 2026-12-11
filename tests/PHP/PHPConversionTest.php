@@ -71,6 +71,30 @@ class PHPConversionTest extends TestCase
         $this->assertTrue($codegen->hasMethod('setCode'));
     }
 
+    public function testValueMethodDocblockDoesNotReferenceUnknownParameter()
+    {
+        $xml = '
+            <xs:schema targetNamespace="http://www.example.com"
+            xmlns:xs="http://www.w3.org/2001/XMLSchema">
+                <xs:complexType name="single">
+                    <xs:simpleContent>
+                        <xs:extension base="xs:string"/>
+                    </xs:simpleContent>
+                </xs:complexType>
+            </xs:schema>';
+
+        $codegen = $this->getClasses($xml)['Example\SingleType'];
+        $method = $codegen->getMethod('value');
+
+        $documented = [];
+        foreach ($method->getDocBlock()->getTags() as $tag) {
+            if ($tag instanceof \Laminas\Code\Generator\DocBlock\Tag\ParamTag) {
+                $documented[] = $tag->getVariableName();
+            }
+        }
+        $this->assertSame(array_keys($method->getParameters()), $documented);
+    }
+
     public function testSimpleNoAttributesContent()
     {
         $xml = '
