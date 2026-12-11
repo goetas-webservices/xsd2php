@@ -146,7 +146,7 @@ class ClassGenerator
             if ($p = $type->getArg()->getType()->isSimpleType()
             ) {
                 if (($t = $p->getType())) {
-                    $patramTag->setTypes($t->getPhpType());
+                    $patramTag->setTypes($t->getPhpType() . '[]');
                 }
             }
         } elseif ($type) {

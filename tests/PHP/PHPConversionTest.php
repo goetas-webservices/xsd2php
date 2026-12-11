@@ -282,4 +282,40 @@ class PHPConversionTest extends TestCase
         $this->assertTrue($codegen->hasMethod('setStr2'));
         $this->assertNull($codegen->getMethod('setStr2')->getParameters()['str2']->getDefaultValue());
     }
+
+    public function testSetterDocblockOfSimpleTypeListKeepsArraySuffix()
+    {
+        $xml = '
+            <xs:schema targetNamespace="http://www.example.com"
+            xmlns:xs="http://www.w3.org/2001/XMLSchema"
+            xmlns:ex="http://www.example.com">
+                <xs:simpleType name="text">
+                    <xs:restriction base="xs:string">
+                        <xs:maxLength value="200"/>
+                    </xs:restriction>
+                </xs:simpleType>
+                <xs:simpleType name="number">
+                    <xs:restriction base="xs:integer">
+                        <xs:minInclusive value="1"/>
+                    </xs:restriction>
+                </xs:simpleType>
+                <xs:complexType name="single">
+                    <xs:sequence>
+                        <xs:element name="causale" type="ex:text" maxOccurs="5"/>
+                        <xs:element name="linea" type="ex:number" maxOccurs="unbounded" minOccurs="0"/>
+                    </xs:sequence>
+                </xs:complexType>
+            </xs:schema>';
+
+        $codegen = $this->getClasses($xml)['Example\SingleType'];
+
+        foreach (['causale' => 'string[]', 'linea' => 'int[]'] as $prop => $type) {
+            $setter = $codegen->getMethod('set' . ucfirst($prop));
+            $this->assertSame('array', $setter->getParameters()[$prop]->getType());
+            $this->assertSame([$type], $setter->getDocBlock()->getTags()[0]->getTypes(), "set$prop docblock");
+
+            $getter = $codegen->getMethod('get' . ucfirst($prop));
+            $this->assertSame([$type], $getter->getDocBlock()->getTags()[0]->getTypes(), "get$prop docblock");
+        }
+    }
 }
